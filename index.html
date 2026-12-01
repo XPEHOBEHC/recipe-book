@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#20211f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Моя книга рецептов</title>
+  <link rel="icon" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-180.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="mast"><div class="wrap mast-inner">
+    <a class="brand" href="#catalog"><img src="./icon-180.png" width="38" height="38" alt="">Книга рецептов</a>
+    <a href="#backup" class="backup-link">Резервная копия</a>
+  </div></header>
+  <main class="wrap">
+    <p id="notice" role="status" hidden></p>
+    <section id="catalog" hidden>
+      <div class="heading"><h1 tabindex="-1">Мои рецепты</h1><a class="primary" href="#new">＋ Добавить рецепт</a></div>
+      <label class="search"><span aria-hidden="true"></span><input id="query" type="search" aria-label="Поиск по названию или ингредиентам" placeholder="Поиск по названию или ингредиентам"></label>
+      <div id="filters" class="filters" aria-label="Категории" role="group"></div>
+      <div class="section-label"><h2>Коллекция</h2><span id="count" aria-live="polite"></span></div>
+      <div id="cards" class="cards"></div>
+    </section>
+    <section id="detail" class="sheet" hidden>
+      <a href="#catalog" class="back">← Мои рецепты</a>
+      <p class="category" id="detail-category"></p><h1 tabindex="-1" id="detail-title"></h1>
+      <div class="detail-body"><div><h2>Ингредиенты</h2><ul class="ingredients" id="detail-ingredients"></ul></div>
+      <div><h2>Приготовление</h2><ol class="steps" id="detail-steps"></ol></div></div>
+      <div class="actions"><a class="primary" id="edit">Редактировать</a><button type="button" class="secondary" id="erase">Удалить рецепт</button></div>
+    </section>
+    <section id="editor" class="sheet" hidden>
+      <a href="#catalog" class="back" id="cancel">← Мои рецепты</a><h1 tabindex="-1" id="editor-title">Новый рецепт</h1>
+      <form id="form">
+        <label>Название<input name="title" required placeholder="Например, паста с шампиньонами"></label>
+        <label>Категория <small>по желанию</small><input name="category" list="category-list" placeholder="Например, Паста"><datalist id="category-list"></datalist></label>
+        <label>Ингредиенты<small>Один продукт с количеством на строку</small><textarea name="ingredients" rows="5" required placeholder="Макароны — 200 г&#10;Шампиньоны — 250 г"></textarea></label>
+        <label>Приготовление<small>Каждый шаг с новой строки</small><textarea name="steps" rows="6" required placeholder="Нарежь шампиньоны пластинками."></textarea></label>
+        <button class="primary" type="submit">Сохранить рецепт</button>
+      </form>
+    </section>
+    <section id="backup" class="sheet" hidden>
+      <a href="#catalog" class="back">← Мои рецепты</a><h1 tabindex="-1">Резервная копия</h1>
+      <div class="backup-block"><h2>Сохранить книгу</h2><p>Все рецепты с этого устройства попадут в один JSON-файл. На iPhone его можно сохранить в «Файлы».</p>
+      <button id="export" class="primary">Скачать копию</button></div>
+      <div class="backup-block"><h2>Восстановить из файла</h2><p>Добавятся рецепты, которых ещё нет в книге. Для уже знакомых рецептов сохранится версия с этого устройства.</p>
+      <button id="import" class="secondary">Выбрать копию</button><input id="file" type="file" accept=".json,application/json" hidden></div>
+    </section>
+    <noscript>Включи JavaScript, чтобы открыть книгу.</noscript>
+  </main>
+  <footer class="wrap"><span id="offline" role="status">Открываем книгу…</span></footer>
+</body></html>
