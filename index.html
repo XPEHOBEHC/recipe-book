@@ -29,9 +29,23 @@
     <section id="detail" class="sheet" hidden>
       <a href="#catalog" class="back">← Мои рецепты</a>
       <p class="category" id="detail-category"></p><h1 tabindex="-1" id="detail-title"></h1>
+      <a class="primary cook-start" id="cook-start">Готовлю</a>
       <div class="detail-body"><div><h2>Ингредиенты</h2><ul class="ingredients" id="detail-ingredients"></ul></div>
       <div><h2>Приготовление</h2><ol class="steps" id="detail-steps"></ol></div></div>
-      <div class="actions"><a class="primary" id="edit">Редактировать</a><button type="button" class="secondary" id="erase">Удалить рецепт</button></div>
+      <div class="actions"><a class="secondary" id="edit">Редактировать</a><button type="button" class="secondary" id="erase">Удалить рецепт</button></div>
+    </section>
+    <section id="cooking" class="sheet" hidden>
+      <a class="back" id="cook-exit">← К рецепту</a>
+      <h1 tabindex="-1" id="cook-title"></h1>
+      <div class="cook-panel">
+        <h2 tabindex="-1" id="cook-position"></h2>
+        <div id="cook-list"></div>
+        <p id="cook-text"></p>
+        <div class="cook-nav">
+          <button type="button" class="secondary" id="cook-prev">Назад</button>
+          <button type="button" class="primary" id="cook-next">Дальше</button>
+        </div>
+      </div>
     </section>
     <section id="editor" class="sheet" hidden>
       <a href="#catalog" class="back" id="cancel">← Мои рецепты</a><h1 tabindex="-1" id="editor-title">Новый рецепт</h1>

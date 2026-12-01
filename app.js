@@ -91,6 +91,61 @@ function showEditor(recipe, isSample = false) {
   $("cancel").textContent = editing ? "← К рецепту" : "← Мои рецепты";
   show("editor");
 }
+function openCooking(recipe) {
+  const key = "cooking:" + new URL(".", document.baseURI).pathname + ":" + recipe.id;
+  let step = 0;
+  let checked = [];
+  try {
+    const saved = JSON.parse(localStorage.getItem(key));
+    if (saved?.revision === recipe.revision && Number.isInteger(saved.step)
+        && saved.step >= 0 && saved.step <= recipe.steps.length && Array.isArray(saved.checked)) {
+      step = saved.step;
+      checked = [...new Set(saved.checked.filter(i => Number.isInteger(i) && i >= 0 && i < recipe.ingredients.length))];
+    }
+  } catch { /* An unavailable or stale session starts at the checklist. */ }
+  function save() {
+    try { localStorage.setItem(key, JSON.stringify({revision: recipe.revision, step, checked})); }
+    catch { notice("Прогресс доступен только пока эта страница открыта."); }
+  }
+  const back = $("cook-exit");
+  back.href = "#recipe/" + encodeURIComponent(recipe.id);
+  $("cook-title").textContent = recipe.title;
+  $("cook-list").replaceChildren(...recipe.ingredients.map((ingredient, index) => {
+    const label = element("label", "cook-item");
+    const box = element("input");
+    box.type = "checkbox";
+    box.checked = checked.includes(index);
+    box.onchange = () => {
+      checked = checked.filter(i => i !== index);
+      if (box.checked) checked.push(index);
+      save();
+    };
+    label.append(box, element("span", "", ingredient));
+    return label;
+  }));
+  function render() {
+    $("cook-position").textContent = step ? "Шаг " + step + " из " + recipe.steps.length : "Подготовь ингредиенты";
+    $("cook-list").hidden = step !== 0;
+    $("cook-text").hidden = step === 0;
+    $("cook-text").textContent = recipe.steps[step - 1] || "";
+    $("cook-prev").hidden = step === 0;
+    $("cook-next").textContent = !step ? "Начать готовить" : step === recipe.steps.length ? "Завершить" : "Дальше";
+  }
+  function move(delta) {
+    step += delta;
+    save(); render();
+    $("cook-position").focus();
+  }
+  $("cook-prev").onclick = () => move(-1);
+  $("cook-next").onclick = () => {
+    if (step < recipe.steps.length) return move(1);
+    step = 0; checked = []; save();
+    location.hash = back.hash;
+    notice("Готово! Приятного аппетита.");
+  };
+  render(); show("cooking");
+}
+
 async function route() {
   const token = ++routeToken;
   const list = await listRecipes();
@@ -100,12 +155,14 @@ async function route() {
   current = encoded ? recipes.find(r => encodeURIComponent(r.id) === encoded) : null;
   if (page === "backup") return show("backup");
   if (page === "new" || page === "example") return showEditor(page === "example" ? sample : null, page === "example");
+  if (current && page === "cook") return openCooking(current);
   if (current && page === "edit") return showEditor(current);
   if (current && page === "recipe") {
     $("detail-title").textContent = current.title;
     $("detail-category").textContent = current.category || "Без категории";
     $("detail-ingredients").replaceChildren(...current.ingredients.map(s => element("li", "", s)));
     $("detail-steps").replaceChildren(...current.steps.map(s => element("li", "", s)));
+    $("cook-start").href = "#cook/" + encoded;
     $("edit").href = "#edit/" + encoded;
     return show("detail");
   }
