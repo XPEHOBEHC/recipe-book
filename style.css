@@ -1,4 +1,6 @@
 .cook-start{margin-bottom:26px}
+.cook-screen{margin:12px 0 16px}.cook-screen button{min-height:44px}.cook-screen button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}.cook-screen button:disabled{opacity:.55;cursor:default}
+#cook-wake-status{margin:6px 0 0;color:var(--muted);font-size:.9rem}#cook-wake-status:empty{margin:0}
 .cook-panel{padding:clamp(18px,4vw,36px);background:var(--paper);border:1px solid var(--line);border-radius:14px}
 #cook-position{color:var(--accent);font-size:23px;margin-bottom:16px}
 .cook-item{display:flex;align-items:center;gap:12px;padding:12px 0;min-height:48px;border-bottom:1px solid var(--line);cursor:pointer;overflow-wrap:anywhere}

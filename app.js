@@ -12,6 +12,7 @@ const sample = {
 };
 let recipes = [], selected = "Все", current = null, editing = null, busy = false;
 let routeToken = 0;
+let stopCookingScreen = null;
 const fold = value => value.toLocaleLowerCase("ru").replaceAll("ё", "е").trim();
 const sortTitle = (a, b) => a.localeCompare(b, "ru");
 const element = (tag, cls, content) => {
@@ -91,6 +92,82 @@ function showEditor(recipe, isSample = false) {
   $("cancel").textContent = editing ? "← К рецепту" : "← Мои рецепты";
   show("editor");
 }
+function setupCookingScreen() {
+  const button = $("cook-wake"), status = $("cook-wake-status");
+  const supported = typeof navigator.wakeLock?.request === "function";
+  const hash = location.hash;
+  let wanted = false, disposed = false, pending = false, lock = null;
+  let pageActive = true;
+  button.disabled = !supported;
+  button.setAttribute("aria-pressed", "false");
+  status.textContent = supported ? "" : "На этом устройстве переключатель недоступен.";
+
+  const visible = () => !disposed && pageActive && location.hash === hash && document.visibilityState === "visible";
+  function release() {
+    const previous = lock;
+    lock = null;
+    if (previous && !previous.released) previous.release().catch(() => {});
+  }
+  function turnOff(message = "") {
+    wanted = false;
+    release();
+    button.setAttribute("aria-pressed", "false");
+    status.textContent = message;
+  }
+  async function acquire() {
+    if (!wanted || !visible() || pending || lock) return;
+    pending = true;
+    try {
+      const next = await navigator.wakeLock.request("screen");
+      if (!wanted || !visible()) {
+        await next.release().catch(() => {});
+        return;
+      }
+      if (next.released) {
+        turnOff("Экран может погаснуть. Попробуй включить ещё раз.");
+        return;
+      }
+      lock = next;
+      status.textContent = "Включено до выхода из режима «Готовлю».";
+      next.addEventListener("release", () => {
+        if (lock !== next) return;
+        lock = null;
+        if (visible()) turnOff("Экран может погаснуть. Попробуй включить ещё раз.");
+      }, {once: true});
+    } catch {
+      if (wanted && visible()) turnOff("Не удалось оставить экран включённым.");
+    } finally {
+      pending = false;
+    }
+  }
+  function refresh() {
+    if (visible()) acquire();
+    else {
+      release();
+      if (wanted) status.textContent = "Включится при возвращении к рецепту.";
+    }
+  }
+  function onPageHide() { pageActive = false; refresh(); }
+  function onPageShow() { pageActive = true; refresh(); }
+  button.onclick = () => {
+    if (wanted) return turnOff();
+    wanted = true;
+    button.setAttribute("aria-pressed", "true");
+    status.textContent = "Включаю…";
+    acquire();
+  };
+  document.addEventListener("visibilitychange", refresh);
+  window.addEventListener("pagehide", onPageHide);
+  window.addEventListener("pageshow", onPageShow);
+  return () => {
+    disposed = true;
+    document.removeEventListener("visibilitychange", refresh);
+    window.removeEventListener("pagehide", onPageHide);
+    window.removeEventListener("pageshow", onPageShow);
+    button.onclick = null;
+    turnOff();
+  };
+}
 function openCooking(recipe) {
   const key = "cooking:" + new URL(".", document.baseURI).pathname + ":" + recipe.id;
   let step = 0;
@@ -144,10 +221,13 @@ function openCooking(recipe) {
     notice("Готово! Приятного аппетита.");
   };
   render(); show("cooking");
+  stopCookingScreen = setupCookingScreen();
 }
 
 async function route() {
   const token = ++routeToken;
+  stopCookingScreen?.();
+  stopCookingScreen = null;
   const list = await listRecipes();
   if (token !== routeToken) return;
   recipes = list;

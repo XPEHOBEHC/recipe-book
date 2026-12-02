@@ -37,6 +37,10 @@
     <section id="cooking" class="sheet" hidden>
       <a class="back" id="cook-exit">← К рецепту</a>
       <h1 tabindex="-1" id="cook-title"></h1>
+      <div class="cook-screen">
+        <button type="button" class="secondary" id="cook-wake" aria-pressed="false" aria-describedby="cook-wake-status">Не гасить экран</button>
+        <p id="cook-wake-status" role="status"></p>
+      </div>
       <div class="cook-panel">
         <h2 tabindex="-1" id="cook-position"></h2>
         <div id="cook-list"></div>
